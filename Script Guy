@@ -1,0 +1,42 @@
+local player = game.Players.LocalPlayer
+
+local flying = false
+local speed = 50
+local bv, bg
+
+local function fly()
+    local char = player.Character
+    if not char then return end
+
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hrp or not hum then return end
+
+    flying = not flying
+
+    if flying then
+        bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+        bv.Parent = hrp
+
+        bg = Instance.new("BodyGyro")
+        bg.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+        bg.Parent = hrp
+
+        task.spawn(function()
+            while flying and hrp.Parent do
+                local camera = workspace.CurrentCamera
+                local move = hum.MoveDirection
+
+                bv.Velocity = move * speed
+                    + Vector3.new(0, 15, 0)
+
+                bg.CFrame = camera.CFrame
+                task.wait()
+            end
+        end)
+    else
+        if bv then bv:Destroy() end
+        if bg then bg:Destroy() end
+    end
+end
